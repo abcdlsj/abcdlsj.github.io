@@ -1142,44 +1142,131 @@ body.about-page #dotCanvas {
 }
 @media (min-width: 1060px) {
   .post-layout--with-toc .toc-panel {
-    display: block;
+    display: flex;
+    flex-direction: column;
     position: sticky;
     top: 84px;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-    scrollbar-width: thin;
+    margin-top: 38px;
+    max-height: calc(100vh - 124px);
   }
 }
 
 .toc-panel.toc-panel--open {
-  display: block;
+  display: flex;
+  flex-direction: column;
   position: fixed;
   top: 70px;
   right: 16px;
   z-index: 45;
-  width: min(280px, calc(100vw - 32px));
-  max-height: calc(100vh - 100px);
-  overflow-y: auto;
-  padding: 16px;
+  width: min(286px, calc(100vw - 32px));
+  max-height: calc(100vh - 104px);
+  padding: 16px 14px;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--modal-shadow);
 }
 
+.toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px 12px 2px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
 .toc-title {
-  margin: 0 0 12px;
-  padding-left: 14px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+}
+.toc-title__icon {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+.toc-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.toc-ring {
+  width: 13px;
+  height: 13px;
+  transform: rotate(-90deg);
+}
+.toc-ring__track {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.toc-ring__fill {
+  fill: none;
+  stroke: var(--ink-strong);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 37.7;
+  stroke-dashoffset: 37.7;
+  transition: stroke-dashoffset 140ms linear;
+}
+.toc-pct {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-3);
 }
 
 .toc-nav {
-  border-left: 1px solid var(--border);
+  position: relative;
+  overflow-y: auto;
+  padding: 2px 0 14px 2px;
+  scrollbar-width: none;
+}
+.toc-nav::-webkit-scrollbar {
+  display: none;
+}
+.toc-list {
+  position: relative;
+}
+.toc-list::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--border-strong);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.toc-indicator {
+  position: absolute;
+  left: 0.5px;
+  top: 0;
+  width: 2px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ink-strong);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.toc-indicator--ready {
+  transition:
+    transform 280ms var(--ease-out-quint),
+    height 280ms var(--ease-out-quint),
+    opacity 180ms ease;
 }
 
 .toc-nav ul,
@@ -1188,38 +1275,71 @@ body.about-page #dotCanvas {
   margin: 0;
   padding: 0;
 }
+.toc-list > ul > li + li,
+.toc-list > li > ul > li + li {
+  margin-top: 6px;
+}
+.toc-nav ul ul {
+  margin-top: 2px;
+}
 .toc-nav li:empty {
   display: none;
 }
 .toc-nav a {
   display: block;
-  padding: 4.5px 0 4.5px 14px;
-  margin-left: -1px;
-  border-left: 2px solid transparent;
+  margin-left: 10px;
+  padding: 4.5px 9px;
+  border-radius: 7px;
   font-size: 12.5px;
-  line-height: 1.48;
+  font-weight: 450;
+  line-height: 1.42;
+  letter-spacing: -0.008em;
   color: var(--ink-2);
-  opacity: 0.76;
+  opacity: 0.78;
   text-decoration: none;
-  transition: color 160ms ease, opacity 160ms ease, border-color 160ms ease;
+  transition:
+    color 160ms ease,
+    opacity 180ms ease,
+    background-color 160ms ease;
 }
-.toc-nav ul ul a {
-  padding-left: 24px;
+.toc-list > ul > li > ul a,
+.toc-list > li > ul > li > ul a {
+  padding: 3.5px 9px 3.5px 17px;
   font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+  opacity: 0.62;
 }
-.toc-nav ul ul ul a {
-  padding-left: 34px;
+.toc-list > ul > li > ul ul a,
+.toc-list > li > ul > li > ul ul a {
+  padding: 3px 9px 3px 26px;
   font-size: 11.5px;
+  opacity: 0.54;
+}
+.toc-panel:hover .toc-nav a {
+  opacity: 0.92;
+}
+.toc-panel:hover .toc-list > ul > li > ul a,
+.toc-panel:hover .toc-list > li > ul > li > ul a {
+  opacity: 0.78;
+}
+.toc-panel:hover .toc-list > ul > li > ul ul a,
+.toc-panel:hover .toc-list > li > ul > li > ul ul a {
+  opacity: 0.7;
 }
 .toc-nav a:hover {
   color: var(--ink-strong);
-  opacity: 1;
+  background: var(--wash);
+  opacity: 1 !important;
 }
 .toc-nav a.active {
   color: var(--ink-strong);
-  opacity: 1;
+  background: var(--wash);
   font-weight: 500;
-  border-left-color: var(--ink-strong);
+  opacity: 1 !important;
+}
+.dark .toc-nav a.active {
+  background: rgba(255, 255, 255, 0.075);
 }
 
 /* Timeline sidebar & segments */
