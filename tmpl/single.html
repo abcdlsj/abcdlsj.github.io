@@ -10,9 +10,14 @@
       {{template "navbar" .}}
       <main class="container">
         <div class="post-layout {{if or (ne .TocContent "") (gt (len .Timeline) 0)}}post-layout--with-toc{{end}}">
-          <article class="post-article reveal">
+          <div class="post-main">
+          <article class="post-article">
             <!-- Post Header -->
             <header class="post-header">
+              <a href="/posts" class="post-back" data-kubai-trigger>
+                <span data-ki="arrow-left" data-size="13"></span>
+                <span>Posts</span>
+              </a>
               {{if .Meta.Hero}}
               <div class="post-hero">
                 <img src="{{.Meta.Hero}}" alt="{{.Meta.Title}}" />
@@ -20,8 +25,11 @@
               {{end}}
               <h1 class="post-title">{{.Meta.Title}}</h1>
               <div class="post-meta">
-                <time class="post-date" datetime="{{.Meta.Date}}">{{.Meta.Date | day}}</time>
-                <span class="post-reading-time" id="reading-time"></span>
+                <div class="post-meta__primary">
+                  <time class="post-date" datetime="{{.Meta.Date}}">{{.Meta.Date | day}}</time>
+                  <span class="post-meta__sep" aria-hidden="true">·</span>
+                  <span class="post-reading-time" id="reading-time"></span>
+                </div>
                 {{if .Meta.Tags}}
                 <div class="post-tags">
                   {{range $tag := .Meta.Tags}}
@@ -44,6 +52,29 @@
               {{.Body}}
             </div>
           </article>
+
+          {{if or .Newer .Older}}
+          <nav class="post-nav" aria-label="Post navigation">
+            {{if .Newer}}
+            <a class="post-nav__link" href="/posts/{{.Newer.Uname | urlize}}.html" data-kubai-trigger>
+              <span class="post-nav__dir"><span data-ki="arrow-left" data-size="13"></span><span>Newer</span></span>
+              <span class="post-nav__title">{{.Newer.Title}}</span>
+            </a>
+            {{end}}
+            {{if .Older}}
+            <a class="post-nav__link post-nav__link--next" href="/posts/{{.Older.Uname | urlize}}.html" data-kubai-trigger>
+              <span class="post-nav__dir"><span>Older</span><span data-ki="arrow-right" data-size="13"></span></span>
+              <span class="post-nav__title">{{.Older.Title}}</span>
+            </a>
+            {{end}}
+          </nav>
+          {{end}}
+
+          <!-- Comments -->
+          <section class="comments-section">
+            <div id="disqus_thread"></div>
+          </section>
+          </div>
 
           {{if and (eq .Meta.Sidebar "timeline") (gt (len .Timeline) 0)}}
           <aside class="toc-panel timeline-panel">
@@ -70,28 +101,6 @@
           </aside>
           {{end}}
         </div>
-
-        {{if or .Newer .Older}}
-        <nav class="post-nav" aria-label="Post navigation">
-          {{if .Newer}}
-          <a class="post-nav__link" href="/posts/{{.Newer.Uname | urlize}}.html" data-kubai-trigger>
-            <span class="post-nav__dir"><span data-ki="arrow-left" data-size="13"></span><span>Newer</span></span>
-            <span class="post-nav__title">{{.Newer.Title}}</span>
-          </a>
-          {{end}}
-          {{if .Older}}
-          <a class="post-nav__link post-nav__link--next" href="/posts/{{.Older.Uname | urlize}}.html" data-kubai-trigger>
-            <span class="post-nav__dir"><span>Older</span><span data-ki="arrow-right" data-size="13"></span></span>
-            <span class="post-nav__title">{{.Older.Title}}</span>
-          </a>
-          {{end}}
-        </nav>
-        {{end}}
-
-        <!-- Comments -->
-        <section class="comments-section">
-          <div id="disqus_thread"></div>
-        </section>
       </main>
       {{template "footer" .}}
     </div>
@@ -140,7 +149,7 @@
           const cjk = (text.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
           const words = (text.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length;
           const minutes = Math.max(1, Math.round(cjk / 350 + words / 200));
-          readingTime.textContent = '· ' + minutes + ' min read';
+          readingTime.textContent = minutes + ' min read';
         }
 
         // Wrap tables for horizontal scrolling on small screens
@@ -216,7 +225,7 @@
         // TOC scroll tracking
         const tocNav = document.querySelector('.toc-nav');
         if (tocNav && !tocNav.classList.contains('timeline-nav')) {
-          const headings = Array.from(document.querySelectorAll('.post-body h2[id], .post-body h3[id]'));
+          const headings = Array.from(document.querySelectorAll('.post-body h2[id], .post-body h3[id], .post-body h4[id]'));
           const tocLinks = Array.from(tocNav.querySelectorAll('a[href^="#"]'));
           const linkById = new Map();
           tocLinks.forEach(link => {

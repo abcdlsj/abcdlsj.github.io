@@ -51,6 +51,12 @@
      2. SUBTLE INTERACTIVE DOT-MATRIX AMBIENT CANVAS
      ======================================================== */
   function initDotCanvas() {
+    if (
+      document.body.classList.contains('post-page') ||
+      document.body.classList.contains('about-page')
+    ) {
+      return;
+    }
     const canvas = document.getElementById('dotCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -66,9 +72,9 @@
       ctx.clearRect(0, 0, cw, ch);
       const isDark = document.documentElement.classList.contains('dark');
       const rgb = isDark ? '255,255,255' : '15,15,15';
-      const baseAlpha = isDark ? 0.065 : 0.075;
+      const baseAlpha = isDark ? 0.045 : 0.052;
       const gap = 28;
-      const radius = 135;
+      const radius = 128;
 
       if (cursor.active) {
         if (cursor.sx < -5000) {
@@ -107,7 +113,7 @@
               px += (dx / dist) * smooth * 3.5;
               py += (dy / dist) * smooth * 3.5;
               r += smooth * 0.55;
-              alpha += smooth * 0.12;
+              alpha += smooth * 0.075;
             }
           }
 
@@ -339,6 +345,22 @@
     });
   }
 
+  function initActiveNav() {
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    document.querySelectorAll('.nav-links .nav-link').forEach((link) => {
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('http')) return;
+      const normalized = href.replace(/\/+$/, '') || '/';
+      const isMatch =
+        path === normalized ||
+        (normalized === '/posts' && (path.startsWith('/posts/') || path.startsWith('/tags/')));
+      if (isMatch) {
+        link.classList.add('is-active');
+        link.setAttribute('aria-current', 'page');
+      }
+    });
+  }
+
   /* ========================================================
      6. BOOT
      ======================================================== */
@@ -347,6 +369,7 @@
     if (themeBtn) {
       themeBtn.addEventListener('click', () => toggleTheme(themeBtn));
     }
+    initActiveNav();
     initDotCanvas();
     initMagneticNav();
     initPostListTrack();
