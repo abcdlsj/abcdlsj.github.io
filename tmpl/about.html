@@ -8,7 +8,10 @@
     <div class="app">
       {{template "navbar" .}}
       <main class="container">
-        <div class="about-content">
+        <header class="page-masthead reveal">
+          <h1 class="page-masthead__title">About</h1>
+        </header>
+        <div class="about-content reveal">
           <article class="about-body post-body">
             {{.Body}}
           </article>

@@ -1,12 +1,12 @@
 {{define "head"}}
 <meta charset="UTF-8" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbfc" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111114" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAFAFA" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080808" />
 {{if .IsPost}}
-<title>{{.Meta.Title}}</title>
+<title>{{.Meta.Title}} — Songjian Li</title>
 {{else}}
-<title>{{.Site.Title}}</title>
+<title>Blog — Songjian Li</title>
 {{end}}
 <meta name="description" content="{{.Site.Description}}" />
 {{if .IsPost}}
@@ -14,20 +14,36 @@
 <meta name="author" content="{{.Site.Author}}">
 <meta property="og:title" content="{{.Meta.Title}}">
 <meta property="og:description" content="{{truncate .Meta.Description 500}}">
-<meta property="og:url" content="{{.Site.URL}}/posts/{{.Uname}}.html">
+<meta property="og:url" content="{{.Site.PubURL}}/posts/{{.Uname}}.html">
 <meta property="og:type" content="article">
 {{else}}
 <meta name="keywords" content="{{range .Site.Keywords}}{{.}},{{end}}">
 <meta name="author" content="{{.Site.Author}}">
-<meta property="og:title" content="{{.Site.Title}}">
+<meta property="og:title" content="Blog — Songjian Li">
 <meta property="og:description" content="{{.Site.Description}}">
-<meta property="og:url" content="{{.Site.URL}}">
+<meta property="og:url" content="{{.Site.PubURL}}">
 <meta property="og:type" content="website">
 {{end}}
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  (function () {
+    try {
+      var q = new URLSearchParams(window.location.search).get('theme');
+      var saved = localStorage.getItem('sj-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = q === 'dark' || q === 'light' ? q : saved || (prefersDark ? 'dark' : 'light');
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+    } catch (e) {}
+  })();
+</script>
 <link rel="stylesheet" href="/static/style.css" />
+<script defer src="/static/script/kubai-icons.js"></script>
+<script defer src="/static/script/motion.js"></script>
 <script defer src="/static/script/search.js"></script>
 <script defer src="https://us.umami.is/script.js" data-website-id="5af61252-79b1-48a0-a452-fdeefbf6a3ee"></script>
 {{end}}

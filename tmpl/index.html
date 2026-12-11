@@ -8,12 +8,15 @@
     <div class="app">
       {{template "navbar" .}}
       <main class="container">
-        <!-- Recent Posts -->
-        <section class="home-section">
-          <div class="section-header">
-            <h2 class="section-title">Recent Posts · {{len .Posts}}</h2>
-            <a href="/posts" class="section-link">View all →</a>
-          </div>
+        <header class="page-masthead reveal">
+          <h1 class="page-masthead__title">
+            <span>Blog</span>
+            <span class="page-masthead__count">{{len .Posts}}</span>
+          </h1>
+          <a href="/posts" class="section-link" data-kubai-trigger><span>All posts</span><span data-ki="arrow-right" data-size="14"></span></a>
+        </header>
+
+        <section class="home-section reveal">
           <div class="post-list">
             {{range .Posts}}
             <article class="post-item {{if eq .Cover ""}}post-item--no-cover{{end}}">
@@ -35,8 +38,7 @@
         </section>
 
         {{if .WipPosts}}
-        <!-- Work in Progress -->
-        <section class="home-section">
+        <section class="home-section reveal">
           <div class="section-header">
             <h2 class="section-title">Work in Progress</h2>
           </div>
@@ -53,23 +55,20 @@
       {{template "footer" .}}
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Back to top" onclick="scrollToTop()">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="18 15 12 9 6 15"></polyline>
-      </svg>
+    <button class="back-to-top" type="button" data-kubai-trigger aria-label="Back to top" onclick="scrollToTop()">
+      <span data-ki="chevron-up" data-size="16"></span>
     </button>
 
     <script>
       function scrollToTop() {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-      
       const backToTop = document.querySelector(".back-to-top");
       const toggleButton = () => {
         if (!backToTop) return;
         backToTop.classList.toggle("back-to-top--visible", window.scrollY > 400);
       };
-      window.addEventListener("scroll", toggleButton);
+      window.addEventListener("scroll", toggleButton, { passive: true });
     </script>
   </body>
 </html>

@@ -1,49 +1,76 @@
 {{define "navbar"}}
+<canvas id="dotCanvas" aria-hidden="true"></canvas>
+<div class="ambient-light" aria-hidden="true"></div>
+
 <header class="site-header">
   <div class="site-header__inner">
     <div class="site-header__brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <a href="/" class="site-header__title">{{.Site.Title}}</a>
-      <span class="site-header__tagline">{{truncate .Site.Description 60}}</span>
+      <a href="https://songjian.li" class="brand-home">
+        <svg class="brand-home__mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M 15 39 C 10 24, 24 13, 37 16 C 50 19, 53 34, 43 44 C 33 54, 17 48, 19 34 C 21 22, 35 18, 43 26 C 50 33, 45 45, 35 46" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-home__name">Songjian Li</span>
+      </a>
+      <span class="brand-slash" aria-hidden="true">/</span>
+      <a href="/" class="site-header__title">Blog</a>
     </div>
-    <nav class="site-header__nav">
+
+    <nav class="site-header__nav" aria-label="Navigation">
       <ul class="nav-links">
+        <li class="nav-spring-pill" id="navSpringPill" aria-hidden="true"></li>
         {{range .Site.Menus}}
-        {{if eq .Hide false}}
+        {{if and (eq .Hide false) (ne .Slug "home")}}
         <li>
           <a href="/{{.URL | urlize}}" class="nav-link">{{.Name}}</a>
         </li>
         {{end}}
         {{end}}
+        <li class="nav-ext">
+          <a href="https://apps.songjian.li" target="_blank" rel="noreferrer" class="nav-link" data-kubai-trigger>
+            <span>Apps</span>
+            <span data-ki="arrow-up-right" data-size="13" class="nav-link__arrow"></span>
+          </a>
+        </li>
+        <li class="nav-ext">
+          <a href="https://games.songjian.li" target="_blank" rel="noreferrer" class="nav-link" data-kubai-trigger>
+            <span>Games</span>
+            <span data-ki="arrow-up-right" data-size="13" class="nav-link__arrow"></span>
+          </a>
+        </li>
       </ul>
-      <div class="site-search" id="site-search">
-        <button class="site-search__toggle" id="search-toggle" type="button" aria-label="Search posts" aria-controls="site-search-panel" aria-expanded="false">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m20 20-4-4"></path>
-          </svg>
+
+      <span class="nav-sep" aria-hidden="true"></span>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="search-toggle" type="button" data-kubai-trigger aria-label="Search posts" aria-controls="cmd-modal" aria-expanded="false">
+          <span data-ki="search" data-size="14"></span>
         </button>
-        <div class="site-search__panel" id="site-search-panel">
-          <label class="sr-only" for="search-input">Search posts</label>
-          <div class="site-search__field">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m20 20-4-4"></path>
-            </svg>
-            <input id="search-input" type="search" placeholder="Search posts..." autocomplete="off" spellcheck="false" />
-          </div>
-          <ul id="search-results" aria-label="Search results"></ul>
-          <p class="site-search__hint">Type at least 2 characters to search.</p>
-        </div>
+
+        <button class="theme-btn" id="theme-toggle" type="button" data-kubai-trigger aria-label="Toggle theme">
+          <span data-ki="sun" data-size="14" class="theme-icon theme-icon--sun"></span>
+          <span data-ki="moon" data-size="14" class="theme-icon theme-icon--moon"></span>
+        </button>
       </div>
     </nav>
   </div>
 </header>
+
+<!-- Search & Quick Jump Modal -->
+<div class="cmd-modal" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Search posts">
+  <div class="cmd-dialog">
+    <div class="cmd-field">
+      <span data-ki="search" data-size="15" data-trigger="none"></span>
+      <label class="sr-only" for="search-input">Search posts</label>
+      <input id="search-input" type="search" placeholder="Search posts or jump..." autocomplete="off" spellcheck="false" />
+    </div>
+    <ul class="cmd-results" id="search-results" aria-label="Search results"></ul>
+  </div>
+</div>
+
 <script>
   (function initHeaderScrollBehavior() {
     const header = document.querySelector('.site-header');
     if (!header) return;
-
     let lastY = window.scrollY || 0;
     const threshold = 6;
 
@@ -54,14 +81,12 @@
         lastY = y;
         return;
       }
-
       if (document.body.classList.contains('sidepanel-open') ||
-          header.querySelector('.site-search--open')) {
+          document.getElementById('cmd-modal')?.classList.contains('is-open')) {
         header.classList.remove('site-header--hidden');
         lastY = y;
         return;
       }
-
       if (y > lastY + threshold) {
         header.classList.add('site-header--hidden');
       } else if (y < lastY - threshold) {
