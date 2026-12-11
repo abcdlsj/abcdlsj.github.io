@@ -48,7 +48,6 @@
     <div class="app">
       
 <canvas id="dotCanvas" aria-hidden="true"></canvas>
-<div class="ambient-light" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="site-header__inner">
@@ -165,14 +164,22 @@
 
       <main class="container">
         <div class="post-layout post-layout--with-toc">
-          <article class="post-article reveal">
+          <div class="post-main">
+          <article class="post-article">
             <!-- Post Header -->
             <header class="post-header">
+              <a href="/posts" class="post-back" data-kubai-trigger>
+                <span data-ki="arrow-left" data-size="13"></span>
+                <span>Posts</span>
+              </a>
               
               <h1 class="post-title">Gnar - A tunnel proxy like frp/ngrok</h1>
               <div class="post-meta">
-                <time class="post-date" datetime="2023-11-04T22:47:37+08:00">2023-11-04</time>
-                <span class="post-reading-time" id="reading-time"></span>
+                <div class="post-meta__primary">
+                  <time class="post-date" datetime="2023-11-04T22:47:37+08:00">2023-11-04</time>
+                  <span class="post-meta__sep" aria-hidden="true">·</span>
+                  <span class="post-reading-time" id="reading-time"></span>
+                </div>
                 
                 <div class="post-tags">
                   
@@ -1038,6 +1045,29 @@ A：<code>frp</code> 有过类似讨论，可以看 <a href="https://github.com/
           </article>
 
           
+          <nav class="post-nav" aria-label="Post navigation">
+            
+            <a class="post-nav__link" href="/posts/pasty-go-pastebin-like-website.html" data-kubai-trigger>
+              <span class="post-nav__dir"><span data-ki="arrow-left" data-size="13"></span><span>Newer</span></span>
+              <span class="post-nav__title">Pasty - A pastebin website with Go+Turnstile+OAuth</span>
+            </a>
+            
+            
+            <a class="post-nav__link post-nav__link--next" href="/posts/write-a-cron-expr-scheduler.html" data-kubai-trigger>
+              <span class="post-nav__dir"><span>Older</span><span data-ki="arrow-right" data-size="13"></span></span>
+              <span class="post-nav__title">从零解析 Cron 表达式</span>
+            </a>
+            
+          </nav>
+          
+
+          <!-- Comments -->
+          <section class="comments-section">
+            <div id="disqus_thread"></div>
+          </section>
+          </div>
+
+          
           <!-- Table of Contents -->
           <aside class="toc-panel">
             <p class="toc-title">On this page</p>
@@ -1097,28 +1127,6 @@ A：<code>frp</code> 有过类似讨论，可以看 <a href="https://github.com/
           </aside>
           
         </div>
-
-        
-        <nav class="post-nav" aria-label="Post navigation">
-          
-          <a class="post-nav__link" href="/posts/pasty-go-pastebin-like-website.html" data-kubai-trigger>
-            <span class="post-nav__dir"><span data-ki="arrow-left" data-size="13"></span><span>Newer</span></span>
-            <span class="post-nav__title">Pasty - A pastebin website with Go+Turnstile+OAuth</span>
-          </a>
-          
-          
-          <a class="post-nav__link post-nav__link--next" href="/posts/write-a-cron-expr-scheduler.html" data-kubai-trigger>
-            <span class="post-nav__dir"><span>Older</span><span data-ki="arrow-right" data-size="13"></span></span>
-            <span class="post-nav__title">从零解析 Cron 表达式</span>
-          </a>
-          
-        </nav>
-        
-
-        <!-- Comments -->
-        <section class="comments-section">
-          <div id="disqus_thread"></div>
-        </section>
       </main>
       
 <footer class="footer">
@@ -1179,7 +1187,7 @@ A：<code>frp</code> 有过类似讨论，可以看 <a href="https://github.com/
           const cjk = (text.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
           const words = (text.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length;
           const minutes = Math.max(1, Math.round(cjk / 350 + words / 200));
-          readingTime.textContent = '· ' + minutes + ' min read';
+          readingTime.textContent = minutes + ' min read';
         }
 
         // Wrap tables for horizontal scrolling on small screens
@@ -1255,7 +1263,7 @@ A：<code>frp</code> 有过类似讨论，可以看 <a href="https://github.com/
         // TOC scroll tracking
         const tocNav = document.querySelector('.toc-nav');
         if (tocNav && !tocNav.classList.contains('timeline-nav')) {
-          const headings = Array.from(document.querySelectorAll('.post-body h2[id], .post-body h3[id]'));
+          const headings = Array.from(document.querySelectorAll('.post-body h2[id], .post-body h3[id], .post-body h4[id]'));
           const tocLinks = Array.from(tocNav.querySelectorAll('a[href^="#"]'));
           const linkById = new Map();
           tocLinks.forEach(link => {
